@@ -381,7 +381,7 @@ function initializeDeleteModal(): void {
 
         if (!itemId) {
             return;
-        }
+        } 
 
         // TODO (Rami):
         // Verify listing ownership.
