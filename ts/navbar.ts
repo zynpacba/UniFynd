@@ -8,7 +8,8 @@
 ======================================== */
 
 const AUTH_STORAGE_KEY = "unifynd_is_authenticated";
-
+// Temporary authentication test
+const TEST_AUTHENTICATED = true;
 
 /* ========================================
    AUTHENTICATION STATUS
@@ -16,7 +17,7 @@ const AUTH_STORAGE_KEY = "unifynd_is_authenticated";
 
 function isAuthenticated(): boolean {
 
-    return localStorage.getItem(AUTH_STORAGE_KEY) === "true";
+    return TEST_AUTHENTICATED;
 
 }
 
