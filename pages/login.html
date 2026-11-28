@@ -68,7 +68,7 @@
             <div class="auth-form-container">
                 <h1>Welcome back!</h1>
                 <p class="auth-subtitle">Log in to your UniFynd account.</p>
-                <form class="auth-form" method="post">
+                <form class="auth-form" id="login-form">
                     <div class="form-group">
                         <label for="email">Email Address</label>
                         <input type="email" id="email" name="email" placeholder="Enter your email address" autocomplete="email" required>
@@ -83,15 +83,6 @@
             </div>
         </section>
     </main>
-    <script>
-        const loginForm = document.querySelector(".auth-form");
-        const loginButton = document.querySelector(".auth-submit");
-
-        loginForm.addEventListener("submit", function () {
-            loginButton.disabled = true;
-            loginButton.textContent = "Logging in...";
-            loginButton.setAttribute("aria-busy", "true");
-        });
-    </script>
+    <script src="/js/login.js" defer></script>
 </body>
 </html>
