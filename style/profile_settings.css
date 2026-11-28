@@ -590,3 +590,78 @@
     }
 
 }
+
+
+/* ========================================
+   18. EMPTY, ERROR & LOADING STATES
+======================================== */
+
+.settings-card .field-error {
+    margin: 0;
+    color: #b42318;
+    font-size: 12px;
+    line-height: 1.45;
+}
+
+.settings-card input[aria-invalid="true"],
+.settings-card select[aria-invalid="true"] {
+    border-color: #c83b32;
+}
+
+.settings-card input[aria-invalid="true"]:focus,
+.settings-card select[aria-invalid="true"]:focus {
+    box-shadow: 0 0 0 3px rgba(200, 59, 50, .10);
+}
+
+.form-status {
+    flex: 1 1 100%;
+    margin: 0;
+    padding: 10px 12px;
+    border-radius: 9px;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.form-status.success {
+    color: #176044;
+    background: #eaf6ef;
+    border: 1px solid #b9e2c8;
+}
+
+.form-status.error {
+    color: #a12622;
+    background: #fff0ef;
+    border: 1px solid #f0c2bf;
+}
+
+.settings-form-footer {
+    flex-wrap: wrap;
+}
+
+.settings-button:disabled {
+    opacity: .7;
+    cursor: wait;
+}
+
+.button-spinner {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    margin-right: 7px;
+    vertical-align: -2px;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: settings-spin .7s linear infinite;
+}
+
+@keyframes settings-spin {
+    to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .button-spinner {
+        animation: none;
+        border-right-color: currentColor;
+    }
+}
