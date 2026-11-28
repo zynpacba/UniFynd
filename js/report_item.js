@@ -8,6 +8,7 @@ const itemName = document.getElementById("item-name");
 const itemCategory = document.getElementById("item-category");
 const description = document.getElementById("item-description");
 const descriptionCount = document.getElementById("description-count");
+const itemUniversity = document.getElementById("item-university");
 const itemCampus = document.getElementById("item-campus");
 const itemLocation = document.getElementById("item-location");
 const specificLocation = document.getElementById("specific-location");
@@ -20,6 +21,7 @@ const verificationDetails = document.getElementById("verification-details");
 const photoUpload = document.getElementById("photo-upload");
 const photoInput = document.getElementById("item-photo");
 const photoPreview = document.getElementById("photo-preview");
+const photoLoading = document.getElementById("photo-loading");
 const previewImage = document.getElementById("preview-image");
 const photoName = document.getElementById("photo-name");
 const photoSize = document.getElementById("photo-size");
@@ -62,6 +64,36 @@ reportTypes.forEach(type => {
     type.addEventListener("change", updateReportType);
 });
 updateReportType();
+/* ================= UNIVERSITY & CAMPUS ================= */
+// Add each supported university and its campuses to this map.
+const campusesByUniversity = {
+    "istanbul-medipol-university": [
+        { value: "kavacik-kuzey", label: "Kavacık Kuzey Campus" },
+        { value: "kavacik-guney", label: "Kavacık Güney Campus" },
+        { value: "halic", label: "Haliç Campus" }
+    ]
+};
+function updateUniversityCampuses() {
+    const campuses = campusesByUniversity[itemUniversity.value] ?? [];
+    itemCampus.replaceChildren();
+    const placeholder = document.createElement("option");
+    placeholder.value = "";
+    placeholder.disabled = true;
+    placeholder.selected = true;
+    placeholder.textContent = itemUniversity.value ? "Select a campus" : "Select a university first";
+    itemCampus.appendChild(placeholder);
+    campuses.forEach(campus => {
+        const option = document.createElement("option");
+        option.value = campus.value;
+        option.textContent = campus.label;
+        itemCampus.appendChild(option);
+    });
+    itemCampus.disabled = campuses.length === 0;
+    itemCampus.value = "";
+    itemCampus.setCustomValidity("");
+}
+itemUniversity.addEventListener("change", updateUniversityCampuses);
+updateUniversityCampuses();
 /* ================= CHARACTER COUNTER ================= */
 function updateCharacterCount() {
     const currentLength = description.value.length;
@@ -135,19 +167,35 @@ function formatFileSize(bytes) {
 }
 /* ================= PHOTO PREVIEW ================= */
 function showPhotoPreview(file) {
-    if (previewUrl) {
-        URL.revokeObjectURL(previewUrl);
-    }
-    selectedPhoto = file;
-    previewUrl = URL.createObjectURL(file);
-    previewImage.src = previewUrl;
-    photoName.textContent = file.name;
-    photoSize.textContent = formatFileSize(file.size);
-    photoPreview.hidden = false;
-    photoUpload.hidden = true;
+    return new Promise((resolve, reject) => {
+        if (previewUrl) {
+            URL.revokeObjectURL(previewUrl);
+        }
+        photoPreview.hidden = false;
+        photoUpload.hidden = true;
+        photoLoading.hidden = false;
+        previewImage.hidden = true;
+        selectedPhoto = null;
+        previewUrl = URL.createObjectURL(file);
+        previewImage.onload = () => {
+            photoLoading.hidden = true;
+            previewImage.hidden = false;
+            selectedPhoto = file;
+            photoName.textContent = file.name;
+            photoSize.textContent = formatFileSize(file.size);
+            clearPhotoError();
+            resolve();
+        };
+        previewImage.onerror = () => {
+            resetPhoto();
+            showPhotoError("The photo could not be loaded. Please try another image.");
+            reject(new Error("Photo preview failed."));
+        };
+        previewImage.src = previewUrl;
+    });
 }
 /* ================= PHOTO SELECTION ================= */
-function handlePhoto(file) {
+async function handlePhoto(file) {
     if (!file) {
         return;
     }
@@ -155,11 +203,13 @@ function handlePhoto(file) {
         photoInput.value = "";
         return;
     }
-    showPhotoPreview(file);
+    try {
+        await showPhotoPreview(file);
+    }
+    catch (error) {
+        console.error("Photo loading error:", error);
+    }
 }
-photoInput.addEventListener("change", () => {
-    handlePhoto(photoInput.files?.[0]);
-});
 /* ================= DRAG AND DROP ================= */
 photoUpload.addEventListener("dragover", event => {
     event.preventDefault();
@@ -194,6 +244,8 @@ function resetPhoto() {
     previewUrl = null;
     photoInput.value = "";
     previewImage.removeAttribute("src");
+    previewImage.hidden = false;
+    photoLoading.hidden = true;
     photoName.textContent = "";
     photoSize.textContent = "";
     photoPreview.hidden = true;
@@ -216,6 +268,53 @@ function clearFormMessage() {
     formMessage.classList.remove("success", "error", "info");
     formMessage.hidden = true;
 }
+/* ================= REQUIRED FIELD MESSAGES ================= */
+const requiredFields = [
+    {
+        element: itemName,
+        message: "Please enter the item name."
+    },
+    {
+        element: itemCategory,
+        message: "Please select an item category."
+    },
+    {
+        element: description,
+        message: "Please describe the item."
+    },
+    {
+        element: itemUniversity,
+        message: "Please select your university."
+    },
+    {
+        element: itemCampus,
+        message: "Please select your campus."
+    },
+    {
+        element: itemLocation,
+        message: "Please select where the item was lost or found."
+    },
+    {
+        element: itemDate,
+        message: "Please select the date."
+    }
+];
+function validateRequiredFields() {
+    requiredFields.forEach(field => {
+        const value = field.element.value.trim();
+        field.element.setCustomValidity(value ? "" : field.message);
+    });
+    validateDate();
+    return reportForm.reportValidity();
+}
+requiredFields.forEach(field => {
+    field.element.addEventListener("input", () => {
+        field.element.setCustomValidity("");
+    });
+    field.element.addEventListener("change", () => {
+        field.element.setCustomValidity("");
+    });
+});
 /* ================= ALLOWED SELECT VALUES ================= */
 const allowedCategories = [
     "electronics",
@@ -223,6 +322,9 @@ const allowedCategories = [
     "accessories",
     "clothing",
     "other"
+];
+const allowedUniversities = [
+    "istanbul-medipol-university"
 ];
 const allowedCampuses = [
     "kavacik-kuzey",
@@ -256,6 +358,7 @@ function collectReportData() {
         title: itemName.value.trim(),
         category: getSelectValue(itemCategory, allowedCategories),
         description: description.value.trim(),
+        university: getSelectValue(itemUniversity, allowedUniversities),
         campus: getSelectValue(itemCampus, allowedCampuses),
         location: getSelectValue(itemLocation, allowedLocations),
         specific_location: specificLocation.value.trim(),
@@ -277,6 +380,7 @@ function createFormData(reportData) {
     formData.append("title", reportData.title);
     formData.append("category", reportData.category);
     formData.append("description", reportData.description);
+    formData.append("university", reportData.university);
     formData.append("campus", reportData.campus);
     formData.append("location", reportData.location);
     formData.append("specific_location", reportData.specific_location);
@@ -292,35 +396,87 @@ function createFormData(reportData) {
     return formData;
 }
 /* ================= FORM SUBMISSION ================= */
-reportForm.addEventListener("submit", event => {
+// IMPORTANT: Replace this URL with your actual Django API endpoint.
+const REPORT_API_URL = "/api/reports/";
+let isSubmitting = false;
+reportForm.addEventListener("submit", async (event) => {
     event.preventDefault();
-    clearFormMessage();
-    validateDate();
-    if (!reportForm.reportValidity()) {
+    if (isSubmitting) {
         return;
     }
-    submitButton.disabled = true;
+    clearFormMessage();
+    // Validate required fields.
+    if (!validateRequiredFields()) {
+        return;
+    }
     try {
         const reportData = collectReportData();
+        // Check item name and description.
         if (!reportData.title || !reportData.description) {
-            showFormMessage("Please enter a valid item name and description.", "error");
+            showFormMessage("Please complete all required fields.", "error");
             return;
         }
+        // Validate selected photo.
         if (reportData.photo && !validatePhoto(reportData.photo)) {
             return;
         }
         const formData = createFormData(reportData);
-        // Backend integration will be added here.
-        // formData will be sent to the selected API.
-        showFormMessage("Your report is ready. Saving is not available yet.", "info");
+        if (reportData.photo) {
+            photoLoading.hidden = false;
+            photoLoading.querySelector("span:last-child").textContent =
+                "Uploading photo...";
+            previewImage.hidden = true;
+        }
+        // Start loading state.
+        isSubmitting = true;
+        submitButton.disabled = true;
+        submitLabel.textContent = "Submitting...";
+        submitButton.setAttribute("aria-busy", "true");
+        showFormMessage("Your report is being submitted. Please wait...", "info");
+        // Send report to Django backend.
+        const response = await fetch(REPORT_API_URL, {
+            method: "POST",
+            body: formData
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok) {
+            // Check whether the photo upload failed.
+            if (result.photo) {
+                showPhotoError(Array.isArray(result.photo)
+                    ? result.photo.join(" ")
+                    : String(result.photo));
+                throw new Error("The photo could not be uploaded. Please try again.");
+            }
+            throw new Error(result.detail ||
+                result.message ||
+                "Your report could not be created. Please try again.");
+        }
+        // Success notification.
+        showFormMessage("Your report has been created successfully!", "success");
+        // Reset form after successful submission.
+        reportForm.reset();
+        updateUniversityCampuses();
+        resetPhoto();
+        updateCharacterCount();
+        updateReportType();
+        validateDate();
     }
     catch (error) {
         const message = error instanceof Error
             ? error.message
-            : "An unexpected error occurred.";
+            : "Something went wrong. Please try again.";
         showFormMessage(message, "error");
+        console.error("Report submission error:", error);
     }
     finally {
+        isSubmitting = false;
         submitButton.disabled = false;
+        submitButton.removeAttribute("aria-busy");
+        updateReportType();
+        if (selectedPhoto) {
+            photoLoading.hidden = true;
+            photoLoading.querySelector("span:last-child").textContent = "Loading photo...";
+            previewImage.hidden = false;
+        }
     }
 });

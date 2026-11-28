@@ -211,14 +211,19 @@
                 <legend class="section-title"><span class="section-number">03.</span>Location &amp; Date</legend>
                 <p class="section-description">Where and when did it happen?</p>
                 <div class="form-grid">
+                    <!-- UNIVERSITY -->
+                    <div class="form-group">
+                        <label for="item-university"> University <span class="required">*</span></label>
+                        <select id="item-university" name="university" required>
+                            <option value="" disabled selected>Select a university</option>
+                            <option value="istanbul-medipol-university">Istanbul Medipol University</option>
+                        </select>
+                    </div>
                     <!-- CAMPUS -->
                     <div class="form-group">
                         <label for="item-campus"> Campus <span class="required">*</span></label>
-                        <select id="item-campus" name="campus" required>
-                            <option value="" disabled selected>Select a campus</option>
-                            <option value="kavacik-kuzey">Kavacık Kuzey Campus</option>
-                            <option value="kavacik-guney">Kavacık Güney Campus</option>
-                            <option value="halic">Haliç Campus</option>
+                        <select id="item-campus" name="campus" required disabled>
+                            <option value="" disabled selected>Select a university first</option>
                         </select>
                     </div>
                     <!-- BUILDING / LOCATION -->
@@ -270,9 +275,20 @@
                     </label>
                 </div>
                 <div class="photo-preview" id="photo-preview" hidden>
+                    <div class="photo-loading" id="photo-loading" hidden>
+                        <span class="loading-spinner"></span>
+                        <span>Loading photo...</span>
+                    </div>
+
                     <img id="preview-image" alt="Selected item photo">
-                    <div class="photo-preview-info"><span id="photo-name"></span><small id="photo-size"></small></div>
-                    <button type="button" class="remove-photo" id="remove-photo" aria-label="Remove photo">&times;</button>
+
+                    <div class="photo-preview-info">
+                        <span id="photo-name"></span>
+                        <small id="photo-size"></small>
+                    </div>
+
+                    <button type="button" class="remove-photo" id="remove-photo"
+                        aria-label="Remove photo">&times;</button>
                 </div>
                 <p class="field-error" id="photo-error" role="alert" hidden></p>
             </fieldset>
