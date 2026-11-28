@@ -1,21 +1,49 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <!-- Basic Meta Tags -->
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>UniFynd — Register</title>
+
+    <title>Create an Account | UniFynd</title>
+    <meta name="description" content="Create your UniFynd account and join your university campus community. Report, find, and recover lost belongings.">
+
+    <!-- SEO -->
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="googlebot" content="noindex, nofollow">
+    <meta name="application-name" content="UniFynd">
+    <meta name="theme-color" content="#F8F6F0">
+
+    <!-- Favicon -->
+    <link rel="icon" href="/favicon.ico" sizes="any">
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="UniFynd">
+    <meta property="og:title" content="Create an Account | UniFynd">
+    <meta property="og:description" content="Join UniFynd and connect with your university campus lost-and-found community.">
+    <meta property="og:locale" content="en_US">
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Create an Account | UniFynd">
+    <meta name="twitter:description" content="Create your UniFynd account and join your campus community.">
+
+    <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/base.css">
-    <link rel="stylesheet" href="css/auth.css">
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="/style/base.css">
+    <link rel="stylesheet" href="/style/auth.css">
 </head>
 
 <body>
     <main class="auth-layout">
         <!-- Left Panel -->
         <aside class="auth-visual">
-            <a href="landing_page.html" class="auth-brand">UniFynd<span>.</span></a>
+            <a href="/pages/landing_page.html" class="auth-brand">UniFynd<span>.</span></a>
             <div class="auth-visual-content">
                 <svg class="auth-illustration" viewBox="0 0 330 240" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                     <rect x="20" y="20" width="290" height="200" rx="50" fill="#64CCC5" opacity="0.16"/>
@@ -37,7 +65,7 @@
 
         <!-- Right Panel -->
         <section class="auth-panel">
-            <a href="landing_page.html" class="back-home">&larr; Back to home</a>
+            <a href="/pages/landing_page.html" class="back-home">&larr; Back to home</a>
             <div class="auth-form-container">
                 <h1>Join UniFynd!</h1>
                 <p class="auth-subtitle">Create an account and connect with your campus.</p>
@@ -61,11 +89,42 @@
                     </div>
                     <button type="submit" class="btn btn-primary auth-submit">Create Account</button>
                 </form>
-                <p class="auth-switch">Already have an account? <a href="login.html"> Log In</a></p>
+                <p class="auth-switch">Already have an account? <a href="/pages/login.html"> Log In</a></p>
             </div>
         </section>
 
     </main>
+    <script>
+        const registerForm = document.querySelector(".auth-form");
+        const registerButton = document.querySelector(".auth-submit");
+        const passwordInput = document.querySelector("#password");
+        const confirmPasswordInput = document.querySelector("#confirm-password");
 
+        // Check whether both passwords match
+        function checkPasswords() {
+            if (confirmPasswordInput.value !== passwordInput.value) {
+                confirmPasswordInput.setCustomValidity("Passwords do not match.");
+            } else {
+                confirmPasswordInput.setCustomValidity("");
+            }
+        }
+
+        passwordInput.addEventListener("input", checkPasswords);
+        confirmPasswordInput.addEventListener("input", checkPasswords);
+
+        // Show loading state when the form is submitted
+        registerForm.addEventListener("submit", function (event) {
+            checkPasswords();
+
+            if (!registerForm.checkValidity()) {
+                event.preventDefault();
+                registerForm.reportValidity();
+                return;
+            }
+            registerButton.disabled = true;
+            registerButton.textContent = "Creating account...";
+            registerButton.setAttribute("aria-busy", "true");
+        });
+    </script>
 </body>
 </html>

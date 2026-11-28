@@ -1,7 +1,7 @@
 /* =========================
    AUTH PAGE LAYOUT
 ========================= */
-
+ 
 .auth-layout {
     display: grid;
     grid-template-columns: 45% 55%;
