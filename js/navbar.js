@@ -6,13 +6,11 @@
    AUTHENTICATION CONFIGURATION
 ======================================== */
 const AUTH_STORAGE_KEY = "unifynd_is_authenticated";
-// Temporary authentication test
-const TEST_AUTHENTICATED = true;
 /* ========================================
    AUTHENTICATION STATUS
 ======================================== */
 function isAuthenticated() {
-    return TEST_AUTHENTICATED;
+    return localStorage.getItem(AUTH_STORAGE_KEY) === "true";
 }
 /* ========================================
    UPDATE NAVBAR VISIBILITY
