@@ -6,6 +6,6 @@ if (toggle && navContent) {
     toggle.setAttribute('aria-expanded', String(isOpen));
     toggle.setAttribute('aria-label', isOpen ? 'Close navigation' : 'Open navigation');
   });
-}
+}  
 const year = document.querySelector('#year');
 if (year) year.textContent = new Date().getFullYear();
