@@ -18,139 +18,106 @@
 </head>
 
 <body>
-    <!-- ==================== NAVBAR ==================== -->
-    <header class="site-header">
+  <!-- ==================== USER NAVBAR ==================== -->
+  <header class="site-header">
+    <nav class="nav container" aria-label="Main navigation">
 
-    <!-- ==================== NOTIFICATION POPOVER ==================== -->
-    <section
-        id="notification-popup"
-        class="notification-popup"
-        popover="auto"
-        aria-labelledby="notification-title"
-    >
-        <div class="section-header">
-        <div class="section-heading">
-            <h2 class="icon-heading" id="notification-title">
-            <i data-lucide="clock-3"></i>
-            Recent Activity
-            </h2>
-            <p>Your latest updates and notifications.</p>
-        </div>
-
-        <button
-            type="button"
-            class="notification-close"
-            popovertarget="notification-popup"
-            popovertargetaction="hide"
-            aria-label="Close notifications"
-        >
-            <i data-lucide="x"></i>
-        </button>
-        </div>
-
-        <div class="activity-list">
-
-        <!-- New AI Match -->
-        <article class="activity-item">
-            <div class="activity-icon activity-match">
-            <i data-lucide="sparkles"></i>
-            </div>
-
-            <div class="activity-information">
-            <h3>New AI match found</h3>
-            <p>A possible match was found for your Black Backpack.</p>
-            <time>2 hours ago</time>
-            </div>
-
-            <span class="unread-dot" aria-label="Unread"></span>
-        </article>
-
-        <!-- New Message -->
-        <article class="activity-item">
-            <div class="activity-icon activity-message">
-            <i data-lucide="message-square"></i>
-            </div>
-
-            <div class="activity-information">
-            <h3>New message received</h3>
-            <p>You received a message about your Black Backpack.</p>
-            <time>5 hours ago</time>
-            </div>
-
-            <span class="unread-dot" aria-label="Unread"></span>
-        </article>
-
-        <!-- Returned Item -->
-        <article class="activity-item">
-            <div class="activity-icon activity-returned">
-            <i data-lucide="package-check"></i>
-            </div>
-
-            <div class="activity-information">
-            <h3>Item successfully returned</h3>
-            <p>Wireless Earbuds was marked as returned.</p>
-            <time>Yesterday</time>
-            </div>
-        </article>
-
-        <!-- New Listing -->
-        <article class="activity-item">
-            <div class="activity-icon activity-listing">
-            <i data-lucide="clipboard-plus"></i>
-            </div>
-
-            <div class="activity-information">
-            <h3>New listing created</h3>
-            <p>You reported a lost Black Backpack at the campus library.</p>
-            <time>Nov 24, 2026</time>
-            </div>
-        </article>
-
-        </div>
-    </section>
-
-    <!-- ==================== NAVIGATION ==================== -->
-    <nav class="nav container">
-
-        <a href="/pages/landing_page.html" class="brand">
+      <!-- Brand -->
+      <a href="/pages/landing_page.html" class="brand" aria-label="UniFynd home">
         <img src="/assets/magnifier.png" alt="" class="brand-icon">
         <span>UniFynd<span class="brand-dot">.</span></span>
-        </a>
+      </a>
 
-        <div class="nav-content">
+      <!-- Mobile Menu -->
+      <input
+        type="checkbox"
+        id="nav-toggle"
+        class="nav-toggle"
+        aria-label="Toggle navigation"
+        aria-controls="nav-content"
+      >
 
+      <label for="nav-toggle" class="menu-toggle" aria-hidden="true">
+        <span></span>
+        <span></span>
+        <span></span>
+      </label>
+
+      <!-- Navigation Content -->
+      <div class="nav-content" id="nav-content">
+
+        <!-- Navigation Links -->
         <div class="nav-links">
-            <a href="/pages/landing_page.html">Home</a>
-            <a href="/pages/browse_items.html">Browse Items</a>
-            <a href="/pages/about_us.html">About Us</a>
-            <a href="/pages/profile.html" class="active">My Profile</a>
+          <a href="/pages/landing_page.html">Home</a>
+          <a href="/pages/browse_items.html">Browse Items</a>
+          <a href="/pages/about_us.html">About Us</a>
+          <a href="/pages/help_faq.html">FAQ</a>
+          <a href="/pages/profile.html">My Profile</a>
         </div>
 
+        <!-- User Actions -->
         <div class="nav-actions">
 
-            <button
+          <!-- Notifications -->
+          <button
             type="button"
             class="nav-notification"
             popovertarget="notification-popup"
             aria-label="Notifications"
-            >
-            <i data-lucide="bell"></i>
-            <span class="notification-dot"></span>
-            </button>
+          >
+            <svg viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true">
+              <path d="M18 8a6 6 0 0 0-12 0 c0 7-3 7-3 9h18 c0-2-3-2-3-9"/>
+              <path d="M10 21h4"/>
+            </svg>
 
-            <a href="/pages/report_item.html" class="btn btn-amber">
-            <i data-lucide="plus"></i>
-            Create New Item
-            </a>
+            <span class="notification-dot" hidden></span>
+          </button>
+
+          <!-- Log Out -->
+          <button type="button" class="logout-button">
+            Log Out
+          </button>
 
         </div>
-        </div>
-
+      </div>
     </nav>
 
-    </header>
+    <!-- Notification Popover -->
+    <section
+      id="notification-popup"
+      class="notification-popup"
+      popover="auto"
+      aria-labelledby="notification-title"
+    >
+      <div class="notification-header">
+        <div>
+          <h2 id="notification-title">Recent Activity</h2>
+          <p>Your latest updates and notifications.</p>
+        </div>
 
+        <button
+          type="button"
+          class="notification-close"
+          popovertarget="notification-popup"
+          popovertargetaction="hide"
+          aria-label="Close notifications"
+        >
+          &times;
+        </button>
+      </div>
 
+      <!-- Notification data will come from the backend. -->
+      <div class="notification-empty">
+        <p>No notifications to display.</p>
+      </div>
+    </section>
+  </header>
 
   <!-- ==================================================
                        MAIN CONTENT
