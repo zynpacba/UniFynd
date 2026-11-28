@@ -1,45 +1,109 @@
-
 <!doctype html>
 <html lang="en">
-
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Browse lost and found items across university campuses with UniFynd.">
-  <title>UniFynd — Browse Items</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap"
-        rel="stylesheet">
-  <!-- CSS -->
-  <link rel="stylesheet" href="/style/base.css">
-  <link rel="stylesheet" href="/style/navbar.css">
-  <link rel="stylesheet" href="/style/browse.css">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Browse lost and found items across university campuses with UniFynd. Search listings and filter items by category, campus, location and date.">
+    <title>UniFynd — Browse Items</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="/style/base.css">
+    <link rel="stylesheet" href="/style/navbar.css">
+    <link rel="stylesheet" href="/style/browse.css">
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="/assets/favicon.png">
+
+    <!-- Theme Color -->
+    <meta name="theme-color" content="#F8F6F0">
+
+    <!-- Robots -->
+    <meta name="robots" content="index, follow">
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="UniFynd">
+    <meta property="og:title" content="UniFynd — Browse Items">
+    <meta property="og:description" content="Explore lost and found listings, search for belongings and filter items by category, campus and location on UniFynd.">
+    <meta property="og:locale" content="en_US">
 </head>
 
 <body> 
-  <!-- ================= NAVBAR ================= -->
+  <!-- ==================== NAVBAR ==================== -->
   <header class="site-header">
     <nav class="nav container" aria-label="Main navigation">
-      <a class="brand" href="/pages/landing_page.html" aria-label="UniFynd home">
+      <!-- Brand -->
+      <a href="/pages/landing_page.html" class="brand" aria-label="UniFynd home">
         <img src="/assets/magnifier.png" alt="" class="brand-icon">
         <span>UniFynd<span class="brand-dot">.</span></span>
       </a>
-      <button class="menu-toggle" type="button" aria-label="Open navigation" aria-controls="nav-content" aria-expanded="false"><span></span><span></span><span></span></button>
+ 
+      <!-- Mobile Menu -->
+      <input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Toggle navigation" aria-controls="nav-content">
+      <label for="nav-toggle" class="menu-toggle" aria-hidden="true">
+        <span></span>
+        <span></span>
+        <span></span>
+      </label>
+
+      <!-- Navigation Content -->
       <div class="nav-content" id="nav-content">
         <div class="nav-links">
           <a href="/pages/landing_page.html">Home</a>
-          <a class="active" href="/pages/browse_items.html" aria-current="page">Browse Items</a>
+          <a href="/pages/browse_items.html" class="active" aria-current="page">Browse Items</a>
           <a href="/pages/about_us.html">About Us</a>
           <a href="/pages/help_faq.html">FAQ</a>
+          <!-- Logged-in User Only -->
+          <a href="/pages/profile.html" class="auth-only" hidden>My Profile</a>
         </div>
-        <div class="nav-actions">
-          <a class="login-link" href="/pages/login.html">Log In</a>
-          <a class="btn btn-primary signup-link" href="/pages/register.html">Sign Up <span aria-hidden="true">↗</span></a>
+
+        <!-- Guest User Actions -->
+        <div class="nav-actions guest-only">
+          <a href="/pages/login.html" class="login-link">Log In</a>
+          <a href="/pages/register.html" class="btn btn-primary signup-link">
+            Sign Up
+            <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+
+        <!-- Logged-in User Actions -->
+        <div class="nav-actions auth-only" hidden>
+          <button type="button" class="nav-notification" popovertarget="notification-popup" aria-label="Notifications">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 8a6 6 0 0 0-12 0 c0 7-3 7-3 9h18 c0-2-3-2-3-9"/>
+              <path d="M10 21h4"/>
+            </svg>
+            <span class="notification-dot" hidden></span>
+          </button>
+          <button type="button" class="logout-button">Log Out</button>
         </div>
       </div>
+
     </nav>
+
+    <!-- ==================== NOTIFICATION POPOVER ==================== -->
+    <section id="notification-popup" class="notification-popup" popover="auto" aria-labelledby="notification-title">
+      <div class="notification-header">
+        <div>
+          <h2 id="notification-title">Recent Activity</h2>
+          <p>Your latest updates and notifications.</p>
+        </div>
+        <button type="button" class="notification-close" popovertarget="notification-popup" popovertargetaction="hide" aria-label="Close notifications">&times;</button>
+      </div>
+
+      <!-- Notification data will come from the backend. -->
+      <div class="notification-empty">
+        <p>No notifications to display.</p>
+      </div>
+    </section>
   </header>
+
+
   <!-- ================= MAIN CONTENT ================= -->
   <main>
     <!-- PAGE HEADER -->
@@ -74,16 +138,6 @@
         <button type="submit" class="btn btn-primary">Search</button>
       </form>
 
-      <!-- CATEGORY BUTTONS -->
-      <div class="browse-categories" role="group" aria-label="Filter by category">
-        <button type="button" class="category-btn active" data-category="all" aria-pressed="true">All Items</button>
-        <button type="button" class="category-btn" data-category="electronics" aria-pressed="false">Electronics</button>
-        <button type="button" class="category-btn" data-category="documents" aria-pressed="false">Documents</button>
-        <button type="button" class="category-btn" data-category="accessories" aria-pressed="false">Accessories</button>
-        <button type="button" class="category-btn" data-category="clothing" aria-pressed="false">Clothing</button>
-        <button type="button" class="category-btn" data-category="other" aria-pressed="false">Other</button>
-      </div>
-
       <!-- DROPDOWN FILTERS -->
       <div class="browse-filters">
         <div class="filter-group">
@@ -95,12 +149,21 @@
           </select>
         </div>
         <div class="filter-group">
+          <label for="filter-university">University</label>
+          <select id="filter-university">
+            <option value="all">All Universities</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label for="filter-category">Category</label>
+          <select id="filter-category">
+            <option value="all">All Categories</option>
+          </select>
+        </div>
+        <div class="filter-group">
           <label for="filter-campus">Campus</label>
           <select id="filter-campus">
             <option value="all">All Campuses</option>
-            <option value="kavacik-kuzey">Kavacık Kuzey Campus</option>
-            <option value="kavacik-guney">Kavacık Güney Campus</option>
-            <option value="halic">Haliç Campus</option>
           </select>
         </div>
         <div class="filter-group">
@@ -131,7 +194,7 @@
         <button type="button" class="clear-filters" id="clear-filters">Clear Filters</button>
       </div>
     </section>
-
+ 
     <!-- LISTINGS -->
     <section class="browse-results container" aria-labelledby="results-heading">
       <div class="results-toolbar">
@@ -166,5 +229,6 @@
     </section>
   </main>
   <script src="/js/browse.js" defer></script>
+  <script src="/js/navbar.js" defer></script>
 </body>
 </html>
