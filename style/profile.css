@@ -1712,3 +1712,112 @@ a.stat-card:hover {
     background: var(--color-primary);
     color: white;
 }
+/* ========================================
+   EMPTY, LOADING & ACTION FEEDBACK STATES
+======================================== */
+
+.profile-feedback {
+    margin: 14px 0;
+    padding: 12px 15px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.profile-feedback.success {
+    border-color: #b9dfc7;
+    background: #eff9f2;
+    color: #176b3a;
+}
+
+.profile-feedback.error {
+    border-color: #f0caca;
+    background: #fff3f3;
+    color: #a33d3d;
+}
+
+.listing-loading,
+.matches-loading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 11px;
+    padding: 24px 16px;
+    color: var(--color-text-muted);
+    font-size: 13px;
+}
+
+.loading-spinner {
+    display: inline-block;
+    width: 22px;
+    height: 22px;
+    flex: 0 0 auto;
+    border: 3px solid var(--color-border);
+    border-top-color: var(--color-primary);
+    border-radius: 50%;
+    animation: profile-spin .75s linear infinite;
+}
+
+.loading-spinner-small {
+    width: 15px;
+    height: 15px;
+    border-width: 2px;
+    border-color: rgba(255,255,255,.45);
+    border-top-color: #fff;
+}
+
+@keyframes profile-spin {
+    to { transform: rotate(360deg); }
+}
+
+.no-listings-state,
+.matches-empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 38px 20px;
+    text-align: center;
+}
+
+.no-listings-state > svg,
+.matches-empty-state > svg {
+    width: 38px;
+    height: 38px;
+    color: var(--color-primary);
+}
+
+.no-listings-state h3,
+.matches-empty-state h3 {
+    margin: 0;
+    color: var(--color-text);
+    font-size: 16px;
+    font-weight: 800;
+}
+
+.no-listings-state p,
+.matches-empty-state p {
+    max-width: 420px;
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.no-listings-state .reset-filters-button {
+    display: inline-flex;
+    align-items: center;
+    text-decoration: none;
+}
+
+.profile-listing .status-select:disabled,
+.delete-confirm-button:disabled {
+    cursor: wait;
+    opacity: .65;
+}
+
+[hidden] {
+    display: none !important;
+}

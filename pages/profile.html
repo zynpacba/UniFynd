@@ -380,7 +380,14 @@
         </div>
 
         <!-- Listing 1 -->
-        <div class="listing-list">
+        <div id="profile-feedback" class="profile-feedback" role="status" aria-live="polite" hidden></div>
+
+        <div class="listing-loading" id="listing-loading" role="status" aria-live="polite" hidden>
+          <span class="loading-spinner" aria-hidden="true"></span>
+          <span>Loading your listings...</span>
+        </div>
+
+        <div class="listing-list" id="listing-list">
 
           <article class="profile-listing">
             <img src="#" class="listing-image">
@@ -582,6 +589,16 @@
           </article>
 
         </div>
+        <div class="listing-empty-state no-listings-state"
+            id="no-listings-state"
+            role="status"
+            hidden>
+            <i data-lucide="clipboard-plus"></i>
+            <h3>You haven't posted any items yet.</h3>
+            <p>Create your first lost or found item to get started.</p>
+            <a href="/pages/report_item.html" class="reset-filters-button">Create New Item</a>
+        </div>
+
         <div class="listing-empty-state"
             id="listing-empty-state"
             role="status"
@@ -619,6 +636,16 @@
             <span class="match-count">3 matches</span>
           </div>
 
+          <div class="matches-loading" id="matches-loading" role="status" aria-live="polite" hidden>
+            <span class="loading-spinner" aria-hidden="true"></span>
+            <span>Finding potential matches...</span>
+          </div>
+          <div class="matches-empty-state" id="matches-empty-state" role="status" hidden>
+            <i data-lucide="sparkles"></i>
+            <h3>No potential matches found yet.</h3>
+            <p>We'll show possible matches here when we find items that may be related to your listings.</p>
+          </div>
+          <div class="matches-list" id="matches-list">
           <!-- Match 1 -->
           <article class="match-item">
             <img src="images/found-backpack.jpg" alt="Found black backpack" class="match-image">
@@ -684,6 +711,8 @@
 
             <a href="/pages/item_detail.html?id=7" class="review-button">Review</a>
           </article>
+
+          </div>
 
           <div class="match-disclaimer">
             <i data-lucide="info"></i>
