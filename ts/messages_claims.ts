@@ -232,6 +232,7 @@ let activeTab: Tab = "chats";
 let activeDirection: Direction = "incoming";
 let selectedChatId: number | null = null;
 let selectedRequestId: number | null = null;
+let activeMessageLoadChatId: number | null = null;
 
 const searchInput = $("conversationSearch") as HTMLInputElement;
 const messageInput = $("messageInput") as HTMLInputElement;
@@ -371,7 +372,14 @@ function renderLists(): void {
   show("emptyListState", visibleCount === 0);
   show("chatList", activeTab === "chats" && visibleCount > 0);
   show("requestList", activeTab === "requests" && visibleCount > 0);
-  setText("emptyListMessage", "No matching found.");
+  const hasSearch = query.length > 0;
+  const isChatsTab = activeTab === "chats";
+  setText("emptyListTitle", hasSearch ? "No results found" : (isChatsTab ? "No conversations yet" : "No requests yet"));
+  setText("emptyListMessage", hasSearch
+    ? "Try another item name or clear your search to see more results."
+    : (isChatsTab
+      ? "When someone contacts you about a lost or found item, your conversations will appear here."
+      : "Ownership and contact requests will appear here when you send or receive them."));
 
   updateCounts();
 }
@@ -412,86 +420,75 @@ function updateItemDetails(
 function selectChat(id: number, openMobile = true): void {
   const chat = conversations.find(chat => chat.id === id);
   if (!chat) return;
-
   selectedChatId = id;
+  activeMessageLoadChatId = id;
   const item = getItem(chat.itemId);
-
   showDetail("chat");
-
   updateItemDetails("chat", item, chat.user, chat.note);
-
-    show("markReturnedButton", item.isOwner && !item.returned);
-    show("chatFooter", !item.returned);
-    show("returnedState", item.returned);
-
-    messageInput.disabled = item.returned;
-
-    const sendButton = $("messageForm")
-    .querySelector("button[type=submit]") as HTMLButtonElement;
-
-    sendButton.disabled = item.returned;
-
-    messageInput.value = "";
-
-  renderMessages(chat);
+  show("markReturnedButton", item.isOwner && !item.returned);
+  show("chatFooter", !item.returned);
+  show("returnedState", item.returned);
+  messageInput.disabled = item.returned;
+  messageInput.value = "";
+  clearMessageSendFeedback();
+  loadMessages(chat);
   renderLists();
-
-  if (openMobile) {
-    mobileView("chat");
-  }
+  if (openMobile) mobileView("chat");
 }
 
 /* ==================== MESSAGE HISTORY ==================== */
+function setMessageHistoryLoading(loading: boolean): void {
+  show("messageLoadingState", loading);
+  show("messageHistoryError", false);
+  if (loading) $("chatBody").querySelectorAll(".system-message, .message-date, .message-row, .empty-chat-history").forEach(node => node.remove());
+}
+
 function renderMessages(chat: Conversation): void {
   const body = $("chatBody");
   const item = getItem(chat.itemId);
-
-  body.innerHTML = `
-    <div class="system-message">
-      <i class="fa-solid fa-circle-check"></i>
-      ${item.returned ? "This conversation is closed." : "Request approved. You can now communicate about this item."}
-    </div>
-  `;
-
+  body.querySelectorAll(".system-message, .message-date, .message-row, .empty-chat-history").forEach(node => node.remove());
+  const systemMessage = document.createElement("div");
+  systemMessage.className = "system-message";
+  systemMessage.innerHTML = `<i class="fa-solid fa-circle-check" aria-hidden="true"></i> ${item.returned ? "This conversation is closed." : "Request approved. You can now communicate about this item."}`;
+  body.appendChild(systemMessage);
+  if (chat.messages.length === 0) {
+    const empty = document.createElement("p");
+    empty.className = "empty-chat-history";
+    empty.textContent = "No messages yet. Send a message to start the conversation.";
+    body.appendChild(empty);
+  }
   let previousDate = "";
-
   chat.messages.forEach(message => {
     if (message.date !== previousDate) {
-      body.insertAdjacentHTML(
-        "beforeend",
-        `
-          <div class="message-date">
-            <span>${escapeHTML(message.date)}</span>
-          </div>
-        `
-      );
+      body.insertAdjacentHTML("beforeend", `<div class="message-date"><span>${escapeHTML(message.date)}</span></div>`);
       previousDate = message.date;
     }
-
-    const avatar = `
-      <div class="message-avatar">
-        <i class="fa-solid fa-user"></i>
-      </div>
-    `;
-
-    const content = `
-      <div class="message-content">
-        <div class="message-bubble">${escapeHTML(message.text)}</div>
-        <time>${escapeHTML(message.time)}</time>
-      </div>
-    `;
-
-    body.insertAdjacentHTML(
-      "beforeend",
-      `
-        <div class="message-row ${message.direction}">
-          ${message.direction === "received" ? avatar + content : content + avatar}
-        </div>
-      `
-    );
+    const avatar = `<div class="message-avatar"><i class="fa-solid fa-user"></i></div>`;
+    const content = `<div class="message-content"><div class="message-bubble">${escapeHTML(message.text)}</div><time>${escapeHTML(message.time)}</time></div>`;
+    body.insertAdjacentHTML("beforeend", `<div class="message-row ${message.direction}">${message.direction === "received" ? avatar + content : content + avatar}</div>`);
   });
-
   body.scrollTop = body.scrollHeight;
+}
+
+async function loadMessages(chat: Conversation): Promise<void> {
+  setMessageHistoryLoading(true);
+  try {
+    // Demo mode: history is read from local mock data until the messages API is connected.
+    await Promise.resolve();
+    if (activeMessageLoadChatId !== chat.id || selectedChatId !== chat.id) return;
+    renderMessages(chat);
+    show("messageLoadingState", false);
+  } catch (error) {
+    if (activeMessageLoadChatId !== chat.id) return;
+    show("messageLoadingState", false);
+    show("messageHistoryError", true);
+    console.error("Could not load message history:", error);
+  }
+}
+
+function retryMessageHistory(): void {
+  const chat = conversations.find(chat => chat.id === selectedChatId);
+  if (chat) loadMessages(chat);
 }
 
 /* ==================== REQUEST DETAILS ==================== */
@@ -666,41 +663,53 @@ function openConversation(): void {
 }
 
 /* ==================== SEND MESSAGE ==================== */
-function sendMessage(event: Event): void {
+function clearMessageSendFeedback(): void {
+  const feedback = $("messageSendFeedback");
+  feedback.textContent = "";
+  feedback.hidden = true;
+}
+
+async function sendMessage(event: Event): Promise<void> {
   event.preventDefault();
-
   if (activeTab !== "chats") return;
-
   const chat = conversations.find(chat => chat.id === selectedChatId);
   const text = messageInput.value.trim();
+  if (!chat || !text || text.length > 2000 || getItem(chat.itemId).returned) return;
 
-  if (!chat || !text || text.length > 2000) return;
-  if (getItem(chat.itemId).returned) return;
+  const sendButton = $("sendMessageButton") as HTMLButtonElement;
+  const label = sendButton.querySelector(".send-button-label");
+  const originalLabel = label?.textContent ?? "Send";
+  sendButton.disabled = true;
+  messageInput.disabled = true;
+  if (label) label.textContent = "Sending...";
+  clearMessageSendFeedback();
 
-  const now = new Date();
-
-  chat.messages.push({
-    text,
-    direction: "sent",
-    time: now.toLocaleTimeString("en-GB", {
-      hour: "2-digit",
-      minute: "2-digit"
-    }),
-    date: now.toLocaleDateString("en-US", {
-      month: "long",
-      day: "numeric",
-      year: "numeric"
-    })
-  });
-
-  // Move the conversation to the top.
-  conversations.splice(conversations.indexOf(chat), 1);
-  conversations.unshift(chat);
-
-  messageInput.value = "";
-  renderMessages(chat);
-  renderLists();
-  messageInput.focus();
+  try {
+    // Demo mode: append to local mock data until the POST message API is connected.
+    await Promise.resolve();
+    const now = new Date();
+    chat.messages.push({
+      text,
+      direction: "sent",
+      time: now.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }),
+      date: now.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })
+    });
+    conversations.splice(conversations.indexOf(chat), 1);
+    conversations.unshift(chat);
+    messageInput.value = "";
+    renderMessages(chat);
+    renderLists();
+  } catch (error) {
+    const feedback = $("messageSendFeedback");
+    feedback.textContent = "Your message couldn't be sent. Please check your connection and try again.";
+    feedback.hidden = false;
+    console.error("Message send failed:", error);
+  } finally {
+    sendButton.disabled = false;
+    messageInput.disabled = false;
+    if (label) label.textContent = originalLabel;
+    messageInput.focus();
+  }
 }
 
 /* ==================== MARK AS RETURNED ==================== */
@@ -834,6 +843,7 @@ $("openConversationButton").addEventListener("click", openConversation);
 
 // Send Message
 $("messageForm").addEventListener("submit", sendMessage);
+$("retryMessagesButton").addEventListener("click", retryMessageHistory);
 
 // Mark as Returned
 $("markReturnedButton").addEventListener("click", markAsReturned);

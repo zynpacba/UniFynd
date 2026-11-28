@@ -217,6 +217,7 @@
         <!-- ==================== EMPTY LIST STATE ==================== -->
         <div class="empty-list-state" id="emptyListState" hidden>
           <i class="fa-regular fa-folder-open"></i>
+          <h3 id="emptyListTitle">No conversations yet</h3>
           <p id="emptyListMessage"></p>
         </div>
       </aside>
@@ -267,7 +268,17 @@
         </div>
 
         <!-- ==================== MESSAGE HISTORY ==================== -->
-        <div class="chat-body" id="chatBody" role="log" aria-label="Message history" aria-live="polite"></div>
+        <div class="chat-body" id="chatBody" role="log" aria-label="Message history" aria-live="polite">
+          <div class="message-loading-state" id="messageLoadingState" role="status" hidden>
+            <span class="message-spinner" aria-hidden="true"></span>
+            <span>Loading messages...</span>
+          </div>
+          <div class="message-history-error" id="messageHistoryError" role="alert" hidden>
+            <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+            <p>We couldn't load this conversation. Please check your connection and try again.</p>
+            <button type="button" id="retryMessagesButton" class="retry-messages-button">Try again</button>
+          </div>
+        </div>
 
         <!-- ==================== RETURNED STATE ==================== -->
         <div class="closed-chat-notice" id="returnedState" hidden>
@@ -279,10 +290,12 @@
 
         <!-- ==================== MESSAGE COMPOSER ==================== -->
         <div class="chat-footer" id="chatFooter">
+          <div class="message-send-feedback" id="messageSendFeedback" role="alert" aria-live="assertive" hidden></div>
           <form class="message-form" id="messageForm">
             <input type="text" id="messageInput" name="message" placeholder="Type a message..." aria-label="Message" maxlength="2000" required>
-            <button type="submit" class="send-button" aria-label="Send message">
-              <i class="fa-regular fa-paper-plane"></i>
+            <button type="submit" class="send-button" id="sendMessageButton" aria-label="Send message">
+              <i class="fa-regular fa-paper-plane" aria-hidden="true"></i>
+              <span class="send-button-label">Send</span>
             </button>
           </form>
         </div>
