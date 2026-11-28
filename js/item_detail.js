@@ -3,7 +3,7 @@
     // ================= DEMO SETTINGS =================
     const DEMO_MODE = true;
     // Options: "guest", "visitor", "owner"
-    const DEMO_VIEWER = "guest";
+    const DEMO_VIEWER = "visitor";
     // Options: "lost", "found"
     const DEMO_ITEM_TYPE = "found";
     // Options: "active", "returned"
@@ -17,6 +17,7 @@
         type: DEMO_ITEM_TYPE,
         status: DEMO_ITEM_STATUS,
         category: "Electronics",
+        university: "Istanbul Medipol University",
         campus: "Kavacık Kuzey Campus",
         location: "Library",
         specificLocation: "Second floor, near the study desks",
@@ -39,6 +40,7 @@
             type: "lost",
             status: "active",
             category: "Electronics",
+            university: "Istanbul Medipol University",
             campus: "Kavacık Kuzey Campus",
             location: "Library",
             description: "Black Bluetooth headphones lost near the library study area.",
@@ -52,6 +54,7 @@
             type: "lost",
             status: "active",
             category: "Electronics",
+            university: "Istanbul Medipol University",
             campus: "Kavacık Kuzey Campus",
             location: "Classroom",
             description: "A black wireless headset with soft ear cushions.",
@@ -65,6 +68,7 @@
             type: "lost",
             status: "active",
             category: "Electronics",
+            university: "Istanbul Medipol University",
             campus: "Kavacık Kuzey Campus",
             location: "Library",
             description: "Black over-ear headphones missing since Monday.",
@@ -197,10 +201,19 @@
             showItemError("Item Unavailable", "The item service is not connected yet.");
             return;
         }
-        if (id && id !== "1") {
+        // Default demo item (ID: 1)
+        if (id === null || id === "1") {
+            currentItem = { ...demoItem };
+            if (currentItem.type === "lost") {
+                currentItem.description =
+                    "Black wireless headphones with padded ear cushions. Lost near the study desks in the campus library.";
+            }
+        }
+        else {
             const selectedMatch = demoMatches.find(match => match.id === id);
+            // Redirect to the 404 page if the item does not exist
             if (!selectedMatch) {
-                showItemError("Item Not Found", "This item may have been removed or is unavailable.");
+                window.location.replace("/pages/404.html");
                 return;
             }
             currentItem = {
@@ -210,6 +223,7 @@
                 type: selectedMatch.type,
                 status: selectedMatch.status,
                 category: selectedMatch.category,
+                university: selectedMatch.university,
                 campus: selectedMatch.campus,
                 location: selectedMatch.location,
                 specificLocation: "",
@@ -219,13 +233,6 @@
                 image: selectedMatch.image,
                 ownerId: "303"
             };
-        }
-        else {
-            currentItem = { ...demoItem };
-            if (currentItem.type === "lost") {
-                currentItem.description =
-                    "Black wireless headphones with padded ear cushions. Lost near the study desks in the campus library.";
-            }
         }
         hideElement(itemLoading);
         showElement(itemContent);
@@ -366,21 +373,59 @@
             }
         }
     }
-    // ================= MESSAGE BUTTON =================
+    // ================= VERIFICATION NOTE FORM =================
+    const verificationModal = document.getElementById("verification-modal");
+    const verificationForm = document.getElementById("verification-note-form");
+    const verificationNote = document.getElementById("verification-note");
+    const verificationCloseBtn = document.getElementById("verification-modal-close");
+    const verificationCancelBtn = document.getElementById("verification-cancel-btn");
+    function closeVerificationForm() {
+        hideElement(verificationModal);
+        document.body.classList.remove("verification-modal-open");
+    }
+    function openVerificationForm() {
+        if (!verificationModal || !verificationNote) {
+            return;
+        }
+        verificationForm?.reset();
+        showElement(verificationModal);
+        document.body.classList.add("verification-modal-open");
+        window.setTimeout(() => verificationNote.focus(), 0);
+    }
     function setupMessageButton() {
         messageBtn?.addEventListener("click", () => {
-            if (currentItem.status === "returned") {
+            if (currentItem.status === "returned" || isListingOwner()) {
                 return;
             }
-            if (isListingOwner()) {
-                return;
-            }
+            // Guests must log in first. Only signed-in visitors can submit this form.
             if (!currentUser.isLoggedIn) {
                 window.location.href = getLoginUrl();
                 return;
             }
-            // TODO: Connect the messaging page.
-            alert("The messaging feature will be available soon.");
+            if (DEMO_VIEWER !== "visitor") {
+                return;
+            }
+            openVerificationForm();
+        });
+        verificationCloseBtn?.addEventListener("click", closeVerificationForm);
+        verificationCancelBtn?.addEventListener("click", closeVerificationForm);
+        verificationModal?.querySelectorAll("[data-close-verification]").forEach(element => {
+            element.addEventListener("click", closeVerificationForm);
+        });
+        document.addEventListener("keydown", event => {
+            if (event.key === "Escape" && verificationModal && !verificationModal.hidden) {
+                closeVerificationForm();
+            }
+        });
+        verificationForm?.addEventListener("submit", event => {
+            event.preventDefault();
+            if (!verificationForm.checkValidity()) {
+                verificationForm.reportValidity();
+                return;
+            }
+            // Frontend demo only: no claim is stored or sent to a backend.
+            // The form submission simply navigates to the Messages & Claims page.
+            window.location.href = "/pages/messages_claims.html";
         });
     }
     // ================= MANAGEMENT ACTIONS =================
@@ -514,6 +559,7 @@
                 type: demoItem.type,
                 status: demoItem.status,
                 category: demoItem.category,
+                university: demoItem.university,
                 campus: demoItem.campus,
                 location: demoItem.location,
                 description: demoItem.description,
@@ -594,6 +640,7 @@
             setCardText(".match-name", match.name);
             setCardText(".match-description", match.description);
             setCardText(".match-category", match.category);
+            setCardText(".match-university", match.university);
             setCardText(".match-campus", match.campus);
             setCardText(".match-location", match.location);
             setCardText(".match-date", formatShortDate(match.date));
